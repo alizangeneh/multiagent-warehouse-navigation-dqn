@@ -1,0 +1,87 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{hyperref}
+\usepackage{graphicx}
+
+\title{Deep Q-Learning for Single- and Multi-Agent Warehouse Navigation}
+\author{Ali Zangeneh}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+This report presents a reinforcement learning framework for autonomous robot navigation in a warehouse-like grid environment. The framework includes both a single-agent setting and a cooperative two-agent setting, where agents are trained using Deep Q-Networks (DQN) implemented in PyTorch. The project is designed as a research-oriented portfolio piece for PhD applications in AI, reinforcement learning, and robotics.
+\end{abstract}
+
+\section{Introduction}
+
+Autonomous navigation and decision making under uncertainty are central challenges in robotics and multi-agent systems. In warehouse logistics, robots must move through constrained environments, avoid obstacles and collisions, and efficiently reach goals while optimizing long-term performance.
+
+This work implements a compact but extensible Deep Q-Learning framework that can serve both as an educational tool and as a basis for more advanced research on multi-agent coordination, communication, and planning.
+
+\section{Environment Design}
+
+The environment is a discrete gridworld representing a warehouse aisle layout. Cells can be:
+\begin{itemize}
+  \item free space,
+  \item static obstacles (shelves or blocked areas),
+  \item agent start positions,
+  \item a goal location.
+\end{itemize}
+
+In the single-agent setting, one robot starts from a fixed position and must reach the goal. In the multi-agent setting, two agents start from different locations and share a common goal and reward structure.
+
+At each time step, an agent chooses an action from \{up, right, down, left\}. Moving into an obstacle or outside the grid keeps the agent in place and incurs a collision penalty. Time steps also carry a small negative reward to encourage shorter paths. Reaching the goal yields a positive terminal reward.
+
+\section{Deep Q-Learning}
+
+We use a standard Deep Q-Network (DQN) architecture with:
+\begin{itemize}
+  \item a fully connected neural network with two hidden layers,
+  \item experience replay for decorrelating updates,
+  \item a target network for stabilizing temporal-difference learning,
+  \item an $\epsilon$-greedy exploration policy with linear decay.
+\end{itemize}
+
+In the single-agent case, the state is a normalized encoding of the agent's grid coordinates. In the multi-agent case, each agent observes its own position and the position of the other agent. Both settings share the same basic DQN implementation, but differ in the observation dimensionality and reward interpretation.
+
+\section{Multi-Agent Extension}
+
+The cooperative two-agent environment introduces:
+\begin{itemize}
+  \item shared team reward for reaching the goal,
+  \item penalties for agent-agent collisions,
+  \item decentralized policies with separate DQN agents.
+\end{itemize}
+
+Although the training is independent for each agent, the shared team reward encourages implicit coordination. This can be extended in future work toward centralized training with decentralized execution, explicit communication channels, or hierarchical roles.
+
+\section{Implementation and Logging}
+
+The project is implemented in Python and PyTorch with a modular design:
+\begin{itemize}
+  \item configuration via \texttt{config.yaml} and dataclasses,
+  \item separate modules for environments, DQN agents, replay buffers, and training scripts,
+  \item logging of episode returns and losses to CSV files,
+  \item saving model checkpoints for later analysis and reproducibility.
+\end{itemize}
+
+An accompanying Jupyter notebook provides initial visualization of learning curves and can be extended with trajectory plots and state-value heatmaps.
+
+\section{Conclusion and Future Work}
+
+This framework demonstrates how a relatively compact codebase can capture many of the key ideas behind modern deep reinforcement learning and multi-agent systems. Future extensions include:
+\begin{itemize}
+  \item Double or Dueling DQN architectures,
+  \item policy-gradient methods (e.g., PPO),
+  \item larger and more realistic warehouse layouts,
+  \item communication and negotiation between agents.
+\end{itemize}
+
+The project is intended as a foundation for PhD-level research in deep reinforcement learning and multi-agent robotics.
+
+\end{document}
